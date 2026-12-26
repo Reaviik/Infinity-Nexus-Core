@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "infinity_nexus_mod:steel_ingot",
+    "B": "minecraft:redstone",
+    "C": "infinity_nexus_mod:advanced_circuit"
+  },
+  "pattern": [
+    "AAA",
+    "BCB",
+    "AAA"
+  ],
+  "result": {
+    "id": "infinity_nexus_core:strength_upgrade"
+  },
+  "show_notification": true
+}

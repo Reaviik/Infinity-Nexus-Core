@@ -1,0 +1,31 @@
+package com.Infinity.Nexus.Core.block.entity.common;
+
+import com.Infinity.Nexus.Core.utils.SoundUtils;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.items.ItemStackHandler;
+
+public class SetMachineLevel {
+    public static void setMachineLevel(ItemStack itemStack, Player player, BlockEntity blockEntity, int COMPONENT_SLOT, ItemStackHandler itemHandler) {
+        if (itemHandler.getStackInSlot(COMPONENT_SLOT).isEmpty()) {
+            itemHandler.setStackInSlot(COMPONENT_SLOT, itemStack.copy());
+            if (!player.isCreative()) {
+                player.getMainHandItem().shrink(1);
+            }
+        }else{
+            ItemStack component = itemHandler.getStackInSlot(COMPONENT_SLOT);
+            itemHandler.setStackInSlot(COMPONENT_SLOT, itemStack.copy());
+            ItemEntity itemEntity = new ItemEntity(blockEntity.getLevel(), player.getX(), player.getY(), player.getZ(), component);
+            if (!player.isCreative()) {
+                player.getMainHandItem().shrink(1);
+                blockEntity.getLevel().addFreshEntity(itemEntity);
+            }
+        }
+        blockEntity.setChanged();
+        SoundUtils.playSound(blockEntity.getLevel(), blockEntity.getBlockPos(), SoundSource.BLOCKS,  SoundEvents.ARMOR_EQUIP_NETHERITE.value(),0.1f, 1.0f);
+    }
+}

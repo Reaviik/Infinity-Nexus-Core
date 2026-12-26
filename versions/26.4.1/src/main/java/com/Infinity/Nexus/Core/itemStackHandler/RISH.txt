@@ -1,0 +1,65 @@
+package com.Infinity.Nexus.Core.itemStackHandler;
+
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import org.jetbrains.annotations.NotNull;
+
+public class RestrictedItemStackHandler extends ItemStacksResourceHandler {
+
+    public RestrictedItemStackHandler(int size) {
+        super(size);
+    }
+
+    public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, TransactionContext tx, boolean simulate, boolean fromAutomation) {
+        if (fromAutomation && !this.isItemValid(slot, stack)) {
+            return stack;
+        }
+
+        ItemResource resource = ItemResource.of(stack);
+        int inserted = super.insert(slot, resource, stack.getCount(), tx);
+
+        if (inserted == stack.getCount()) {
+            return ItemStack.EMPTY;
+        }
+        return stack.copyWithCount(stack.getCount() - inserted);
+    }
+
+    public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, TransactionContext tx, boolean simulate) {
+        return insertItem(slot, stack, tx, simulate, true);
+    }
+
+    public @NotNull ItemStack extractItem(int slot, int amount, TransactionContext tx, boolean simulate, boolean fromAutomation) {
+        if (fromAutomation && this.isItemValid(slot, this.getStackInSlot(slot))) {
+            return ItemStack.EMPTY;
+        }
+
+        ItemStack currentStack = this.getStackInSlot(slot);
+        if (currentStack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+
+        ItemResource resource = ItemResource.of(currentStack);
+        int extracted = super.extract(slot, resource, amount, tx);
+
+        if (extracted == 0) {
+            return ItemStack.EMPTY;
+        }
+        return resource.toStack(extracted);
+    }
+
+    public @NotNull ItemStack extractItem(int slot, int amount,TransactionContext tx, boolean simulate) {
+        return extractItem(slot, amount, tx, simulate, true);
+    }
+
+    // Método auxiliar para compatibilidade
+    public ItemStack getStackInSlot(int slot) {
+        return super.stacks.get(slot);
+    }
+
+    // Método auxiliar para compatibilidade
+    public boolean isItemValid(int slot, ItemStack stack) {
+        return super.isValid(slot, ItemResource.of(stack));
+    }
+}
